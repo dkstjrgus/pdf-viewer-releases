@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Viewer for Windows - Fast native reader, split view, batch printing</title>
+  <meta name="description" content="Lightweight Windows PDF viewer built with Rust, PDFium, and Direct3D 11. Opens in ~115 ms, supports 2/3/4-pane split view, per-file stapled batch printing, instant page editing, and real PDF markup. English and Korean.">
+  <meta property="og:title" content="PDF Viewer for Windows">
+  <meta property="og:description" content="Fast native Windows PDF viewer with ~115 ms startup, multi-PDF split view, and per-file stapled batch printing.">
+  <meta property="og:image" content="screenshots/hero-en.png">
+  <link rel="icon" type="image/svg+xml" href="assets/PDFView.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="assets/PDFView.svg" alt="PDF Viewer icon">
+        <span>PDF Viewer</span>
+        <span class="brand-ver" data-ver-badge>v0.8.5</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#speed" data-i18n="navSpeed">Speed</a>
+        <a href="#split-view" data-i18n="navSplit">Split view</a>
+        <a href="#batch-print" data-i18n="navBatch">Batch print</a>
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#shortcuts" data-i18n="navShortcuts">Shortcuts</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-btn="ko" aria-pressed="false">한국어</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme"></button>
+        <a class="btn btn-primary btn-sm" data-dl-exe href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/PDFView-Setup-0.8.5.exe">
+          <span data-i18n="navDownload">Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <div class="eyebrow" data-i18n="heroEyebrow">Windows 10 / 11 · Rust + PDFium + Direct3D 11</div>
+          <h1 data-i18n="heroTitle">A Windows PDF viewer built for speed, split view, and batch printing.</h1>
+          <p class="hero-sub" data-i18n="heroSub">Opens in about 115 ms on the integrated GPU, scrolls heavy scans without blank frames, and sends each PDF in a print queue as its own job so copiers staple them separately.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" data-dl-exe href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/PDFView-Setup-0.8.5.exe">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-dl-label>Download installer (v0.8.5 · 8.1 MB)</span>
+            </a>
+            <a class="btn btn-secondary" data-dl-release href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/latest" target="_blank" rel="noopener">
+              <span data-i18n="heroReleases">Releases &amp; SHA-256</span>
+            </a>
+          </div>
+          <p class="hero-note" data-i18n="heroNote">Per-user installer (8.1 MB), no admin rights, no Visual C++ Redistributable needed. Unsigned build: if Windows SmartScreen appears, click More info, then Run anyway.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" data-i18n="kpi1Val">~115 ms</div>
+            <div class="kpi-label" data-i18n="kpi1Label">Cold startup</div>
+            <div class="kpi-detail" data-i18n="kpi1Detail">6x faster than DX12/wgpu, integrated GPU</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-i18n="kpi2Val">0.2 ms</div>
+            <div class="kpi-label" data-i18n="kpi2Label">Median UI frame</div>
+            <div class="kpi-detail" data-i18n="kpi2Detail">6.1 ms frame interval at 25 screens/s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-i18n="kpi3Val">-51% RAM</div>
+            <div class="kpi-label" data-i18n="kpi3Label">Lower memory use</div>
+            <div class="kpi-detail" data-i18n="kpi3Detail">38% smaller binary (11.6 MB exe)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" data-i18n="kpi4Val">Up to 4</div>
+            <div class="kpi-label" data-i18n="kpi4Label">PDFium worker processes</div>
+            <div class="kpi-detail" data-i18n="kpi4Detail">100% sharp visible pages on fast scroll</div>
+          </div>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage-tabs">
+            <div class="stage-pills" role="tablist">
+              <button type="button" class="pill active" data-hero-shot="reader" data-i18n="stageTabReader">Compact reader</button>
+              <button type="button" class="pill" data-hero-shot="split" data-i18n="stageTabSplit">Split view (1 + 2)</button>
+              <button type="button" class="pill" data-hero-shot="batch" data-i18n="stageTabBatch">Batch print queue</button>
+              <button type="button" class="pill" data-hero-shot="markup" data-i18n="stageTabMarkup">Markup &amp; dark theme</button>
+            </div>
+            <span class="stage-hint" data-i18n="stageZoomHint">Click any screenshot to zoom</span>
+          </div>
+          <div class="shot-frame" data-zoomable>
+            <img id="hero-shot-img" src="screenshots/hero-en.png" alt="PDF Viewer screenshot" width="1100" height="850">
+          </div>
+          <p class="shot-caption" id="hero-shot-cap" data-i18n="stageCapReader"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Speed & Architecture -->
+    <section class="section section-alt" id="speed">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="speedKicker">Performance</div>
+          <h2 data-i18n="speedTitle">Built to open before you finish reaching for the mouse.</h2>
+          <p data-i18n="speedSub">Native Rust and Direct3D 11 with parallel launch stages and multi-process PDFium rendering. No Electron, no WebView, and no waking a sleeping discrete GPU.</p>
+        </div>
+
+        <div class="speed-layout">
+          <div class="panel">
+            <h3 data-i18n="timelineTitle">Parallel launch pipeline (v0.8.5)</h3>
+            <p class="panel-sub" data-i18n="timelineSub">Direct3D 11 device creation, window setup, font loading, and PDFium first-page rendering overlap from millisecond zero.</p>
+
+            <div class="timeline-block">
+              <div class="timeline-row-head">
+                <span data-i18n="timelineV8Label">v0.8.5 (Direct3D 11 + DirectComposition)</span>
+                <span class="badge-ok" data-i18n="timelineV8Time">~115 ms</span>
+              </div>
+              <div class="timeline-lanes">
+                <div class="lane">
+                  <span class="lane-name" data-i18n="laneGpu">D3D11 + DComp</span>
+                  <div class="lane-bar-wrap">
+                    <div class="lane-bar bar-gpu" style="left:0%;width:16.7%">83 ms</div>
+                  </div>
+                </div>
+                <div class="lane">
+                  <span class="lane-name" data-i18n="laneWin">Window + fonts</span>
+                  <div class="lane-bar-wrap">
+                    <div class="lane-bar bar-win" style="left:0%;width:11%">24 ms</div>
+                  </div>
+                </div>
+                <div class="lane">
+                  <span class="lane-name" data-i18n="lanePdf">PDFium page 1</span>
+                  <div class="lane-bar-wrap">
+                    <div class="lane-bar bar-pdf" style="left:1%;width:15.7%">Frame 0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline-block" style="margin-bottom:0">
+              <div class="timeline-row-head">
+                <span data-i18n="timelineLegacyLabel">Earlier build (wgpu / DirectX 12)</span>
+                <span class="num" style="font-size:13px;color:var(--ink-weak)" data-i18n="timelineLegacyTime">~690 ms</span>
+              </div>
+              <div class="timeline-lanes">
+                <div class="lane">
+                  <span class="lane-name" data-i18n="laneLegacy">Sequential init</span>
+                  <div class="lane-bar-wrap">
+                    <div class="lane-bar bar-legacy" style="left:0%;width:100%" data-i18n="laneLegacyNote">Enumerates &amp; wakes dGPU + runtime shader compile</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="benchTitle">Measured selftest telemetry</h3>
+            <p class="panel-sub" data-i18n="benchSub">Captured with pdfview --selftest on a 24-page vector and chart document (release build).</p>
+            <div class="table-wrap"><table class="bench-table">
+              <thead>
+                <tr>
+                  <th data-i18n="benchColMetric">Measurement</th>
+                  <th data-i18n="benchColResult">Result</th>
+                  <th data-i18n="benchColDetail">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="benchR1M">Fast wheel scroll (5 screens/s)</td>
+                  <td class="num"><strong data-i18n="benchR1R">6.1 ms / frame</strong></td>
+                  <td style="color:var(--ink-muted)" data-i18n="benchR1D">660 frames, 100% sharp, 0.0% blank</td>
+                </tr>
+                <tr>
+                  <td data-i18n="benchR2M">Scrollbar drag (25 screens/s)</td>
+                  <td class="num"><strong data-i18n="benchR2R">6.1 ms / frame</strong></td>
+                  <td style="color:var(--ink-muted)" data-i18n="benchR2D">329 frames, max 6.9 ms</td>
+                </tr>
+                <tr>
+                  <td data-i18n="benchR3M">UI thread cost per frame</td>
+                  <td class="num"><strong data-i18n="benchR3R">0.2 ms median</strong></td>
+                  <td style="color:var(--ink-muted)" data-i18n="benchR3D">p95 0.3 ms, max 0.5 ms</td>
+                </tr>
+                <tr>
+                  <td data-i18n="benchR4M">Full-page PDFium render</td>
+                  <td class="num"><strong data-i18n="benchR4R">4.9 ms median</strong></td>
+                  <td style="color:var(--ink-muted)" data-i18n="benchR4D">2.2 ms median thumbnail</td>
+                </tr>
+                <tr>
+                  <td data-i18n="benchR5M">First sharp page painted</td>
+                  <td><span class="badge-ok" data-i18n="benchR5R">Frame 0</span></td>
+                  <td style="color:var(--ink-muted)" data-i18n="benchR5D">Pre-rendered during launch</td>
+                </tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div class="cards-4">
+          <article class="card">
+            <span class="card-meta" data-i18n="eng1Meta">dx11_host.rs</span>
+            <h3 data-i18n="eng1Title">Never wakes hybrid laptop dGPUs</h3>
+            <p data-i18n="eng1Body"></p>
+          </article>
+          <article class="card">
+            <span class="card-meta" data-i18n="eng2Meta">render.rs</span>
+            <h3 data-i18n="eng2Title">1 to 4 parallel PDFium workers</h3>
+            <p data-i18n="eng2Body"></p>
+          </article>
+          <article class="card">
+            <span class="card-meta" data-i18n="eng3Meta">app.rs</span>
+            <h3 data-i18n="eng3Title">Zero-flash scroll and 512 px tiles</h3>
+            <p data-i18n="eng3Body"></p>
+          </article>
+          <article class="card">
+            <span class="card-meta" data-i18n="eng4Meta">print_ui.rs</span>
+            <h3 data-i18n="eng4Title">Non-blocking Print dialog</h3>
+            <p data-i18n="eng4Body"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split View -->
+    <section class="section" id="split-view">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="splitKicker">Multi-PDF workspace</div>
+          <h2 data-i18n="splitTitle">Split view with resizable panes and tab drag-and-drop.</h2>
+          <p data-i18n="splitSub"></p>
+        </div>
+
+        <div class="demo-window">
+          <div class="demo-tabbar" id="split-tabbar" role="tablist"></div>
+          <div class="demo-toolbar">
+            <div class="layout-picker" id="split-layout-picker"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-secondary btn-sm" id="split-compare-same" data-i18n="splitCompareSame">Open same PDF in 2 panes</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="split-reset" data-i18n="splitReset">Reset layout</button>
+            </div>
+          </div>
+          <div class="split-stage" id="split-stage"></div>
+          <div style="padding:9px 14px;background:var(--card);border-top:1px solid var(--border);font-size:12.5px;color:var(--ink-muted)" data-i18n="splitTip"></div>
+        </div>
+
+        <div class="cards-2">
+          <div class="card" style="padding:12px">
+            <div class="shot-frame" data-zoomable>
+              <img id="shot-split-two" src="screenshots/split-two-en.png" alt="Two-pane split view in PDF Viewer" loading="lazy" width="1100" height="850">
+            </div>
+            <p class="shot-caption" data-i18n="splitShot1Cap"></p>
+          </div>
+          <div class="card" style="padding:12px">
+            <div class="shot-frame" data-zoomable>
+              <img id="shot-split-1p2" src="screenshots/split-1p2-en.png" alt="Three-pane 1 + 2 split view in PDF Viewer" loading="lazy" width="1100" height="850">
+            </div>
+            <p class="shot-caption" data-i18n="splitShot2Cap"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Printing -->
+    <section class="section section-alt" id="batch-print">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="batchKicker">Batch printing &amp; presets</div>
+          <h2 data-i18n="batchTitle">Queue dozens of PDFs, staple each one separately, and print with Ctrl+1..9.</h2>
+          <p data-i18n="batchSub"></p>
+        </div>
+
+        <div class="batch-grid">
+          <div class="print-sim" id="batch-sim-root"></div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card" style="padding:12px">
+              <div class="shot-frame" data-zoomable>
+                <img id="shot-batch-real" src="screenshots/batch-en.png" alt="Real Batch print queue dialog in PDF Viewer" loading="lazy" width="1100" height="850">
+              </div>
+              <p class="shot-caption" data-i18n="simBatchShotCap"></p>
+            </div>
+
+            <article class="card">
+              <h3 data-i18n="batchPoint1Title">Separate job per file</h3>
+              <p data-i18n="batchPoint1Body"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="batchPoint2Title">Duplicate entries &amp; range splits</h3>
+              <p data-i18n="batchPoint2Body"></p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="batchPoint3Title">Portable printer-agnostic presets</h3>
+              <p data-i18n="batchPoint3Body"></p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Feature Set -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="featKicker">Complete feature set</div>
+          <h2 data-i18n="featTitle">Everything needed for daily PDF reading, editing, and markup.</h2>
+          <p data-i18n="featSub"></p>
+        </div>
+
+        <div class="cards-3" style="margin-bottom:24px">
+          <article class="card">
+            <h3 data-i18n="feat1Title">Instant page editing</h3>
+            <p data-i18n="feat1Body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="feat2Title">Real PDF annotations</h3>
+            <p data-i18n="feat2Body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="feat3Title">Korean-friendly search &amp; text copy</h3>
+            <p data-i18n="feat3Body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="feat4Title">Links, passwords &amp; auto-reload</h3>
+            <p data-i18n="feat4Body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="feat5Title">Compact title-bar workspace</h3>
+            <p data-i18n="feat5Body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="feat6Title">Built-in SHA-256 auto-updater</h3>
+            <p data-i18n="feat6Body"></p>
+          </article>
+        </div>
+
+        <div class="card" style="padding:14px">
+          <div class="shot-frame" data-zoomable>
+            <img id="shot-markup-real" src="screenshots/markup-dark-en.png" alt="Dark mode and Markup tools in PDF Viewer" loading="lazy" width="1100" height="850">
+          </div>
+          <p class="shot-caption" data-i18n="featMarkupShotCap"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts & Install -->
+    <section class="section section-alt" id="shortcuts">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="shortKicker">Shortcuts &amp; install</div>
+          <h2 data-i18n="shortTitle">Keyboard shortcuts and installation.</h2>
+          <p data-i18n="shortSub"></p>
+        </div>
+
+        <div class="shortcut-grid">
+          <div class="panel">
+            <h3 data-i18n="shortG1">Viewing &amp; navigation</h3>
+            <ul class="shortcut-list" id="shortcuts-list-1"></ul>
+          </div>
+          <div class="panel">
+            <h3 data-i18n="shortG2">Split view, print &amp; editing</h3>
+            <ul class="shortcut-list" id="shortcuts-list-2"></ul>
+          </div>
+        </div>
+
+        <div class="install-box">
+          <div>
+            <h3 style="margin:0 0 8px;font-size:21px" data-i18n="installTitle">Install PDF Viewer on Windows</h3>
+            <p style="margin:0;color:var(--ink-muted)" data-i18n="installBody"></p>
+            <ul class="install-facts">
+              <li data-i18n="installFact1"></li>
+              <li data-i18n="installFact2"></li>
+              <li data-i18n="installFact3"></li>
+              <li data-i18n="installFact4"></li>
+              <li data-i18n="installFact5"></li>
+              <li data-i18n="installFact6"></li>
+            </ul>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:stretch">
+            <a class="btn btn-primary" data-dl-exe href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/PDFView-Setup-0.8.5.exe">
+              <span data-dl-label>Download installer (v0.8.5 · 8.1 MB)</span>
+            </a>
+            <a class="btn btn-secondary" data-dl-sums href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/SHA256SUMS.txt" target="_blank" rel="noopener">
+              <span data-i18n="footerChecksums">SHA256SUMS.txt</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footerLeft"></span>
+      <div class="footer-links">
+        <a data-dl-release href="https://github.com/dkstjrgus/pdf-viewer-releases/releases" target="_blank" rel="noopener" data-i18n="footerReleases">GitHub Releases</a>
+        <a data-dl-sums href="https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/SHA256SUMS.txt" target="_blank" rel="noopener" data-i18n="footerChecksums">SHA256SUMS.txt</a>
+        <a href="https://github.com/dkstjrgus/pdf-viewer-releases" target="_blank" rel="noopener" data-i18n="footerRepo">Release repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

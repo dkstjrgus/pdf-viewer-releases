@@ -2,9 +2,9 @@
 
 Fast native PDF viewer for Windows built with Rust, PDFium, egui, and Direct3D 11.
 
-- **Live interactive site (English):** https://dkstjrgus.github.io/pdf-viewer-releases/?lang=en
-- **한국어 소개 페이지 (Korean):** https://dkstjrgus.github.io/pdf-viewer-releases/?lang=ko
-- **Latest Windows installer:** [Download latest release](https://github.com/dkstjrgus/pdf-viewer-releases/releases/latest)
+- **Live interactive site (English):** https://dkstjrgus.github.io/pdf-viewer-windows/?lang=en
+- **한국어 소개 페이지 (Korean):** https://dkstjrgus.github.io/pdf-viewer-windows/?lang=ko
+- **Latest Windows installer:** [Download latest release](https://github.com/dkstjrgus/pdf-viewer-windows/releases/latest)
 
 ![PDF Viewer compact reader](docs/screenshots/hero-en.png)
 
@@ -48,7 +48,7 @@ Fast native PDF viewer for Windows built with Rust, PDFium, egui, and Direct3D 1
 
 ### Install
 
-1. Download `PDFView-Setup-<version>.exe` from [Releases](https://github.com/dkstjrgus/pdf-viewer-releases/releases/latest) (SHA-256 checksums are in `SHA256SUMS.txt`).
+1. Download `PDFView-Setup-<version>.exe` from [Releases](https://github.com/dkstjrgus/pdf-viewer-windows/releases/latest) (SHA-256 checksums are in `SHA256SUMS.txt`).
 2. Run the installer. It installs per-user under `%LOCALAPPDATA%\Programs\PDFView` with no administrator rights needed.
 3. Because this is an unsigned indie build, Windows SmartScreen may appear; click **More info**, then **Run anyway**.
 
@@ -90,6 +90,6 @@ Fast native PDF viewer for Windows built with Rust, PDFium, egui, and Direct3D 1
 
 ### 설치 방법
 
-1. [Releases](https://github.com/dkstjrgus/pdf-viewer-releases/releases/latest)에서 최신 `PDFView-Setup-<버전>.exe`를 내려받습니다 (`SHA256SUMS.txt`에서 체크섬 확인 가능).
+1. [Releases](https://github.com/dkstjrgus/pdf-viewer-windows/releases/latest)에서 최신 `PDFView-Setup-<버전>.exe`를 내려받습니다 (`SHA256SUMS.txt`에서 체크섬 확인 가능).
 2. 설치 파일을 실행하면 관리자 권한 없이 `%LOCALAPPDATA%\Programs\PDFView`에 설치됩니다.
 3. 서명되지 않은 빌드라 Windows SmartScreen 창이 표시되면 **추가 정보**를 누른 뒤 **실행**을 선택하세요.

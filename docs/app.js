@@ -4,9 +4,9 @@
     version: "0.8.5",
     tag: "v0.8.5",
     exeName: "PDFView-Setup-0.8.5.exe",
-    exeUrl: "https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/PDFView-Setup-0.8.5.exe",
-    sumsUrl: "https://github.com/dkstjrgus/pdf-viewer-releases/releases/download/v0.8.5/SHA256SUMS.txt",
-    releaseUrl: "https://github.com/dkstjrgus/pdf-viewer-releases/releases/latest",
+    exeUrl: "https://github.com/dkstjrgus/pdf-viewer-windows/releases/download/v0.8.5/PDFView-Setup-0.8.5.exe",
+    sumsUrl: "https://github.com/dkstjrgus/pdf-viewer-windows/releases/download/v0.8.5/SHA256SUMS.txt",
+    releaseUrl: "https://github.com/dkstjrgus/pdf-viewer-windows/releases/latest",
     sizeMb: "8.1"
   };
 
@@ -187,7 +187,7 @@
 
   async function refreshLatestRelease() {
     try {
-      const resp = await fetch("https://api.github.com/repos/dkstjrgus/pdf-viewer-releases/releases/latest", {
+      const resp = await fetch("https://api.github.com/repos/dkstjrgus/pdf-viewer-windows/releases/latest", {
         headers: { Accept: "application/vnd.github+json" }
       });
       if (!resp.ok) return;
